@@ -135,8 +135,8 @@ spec:
       - name: disk-nvme0
         hostPath:
           path: /dev/nvme0
-          type: BlockDevice
+          type: CharDevice
       - name: disk-nvme1
         hostPath:
           path: /dev/nvme1
-          type: BlockDevice
+          type: CharDevice
