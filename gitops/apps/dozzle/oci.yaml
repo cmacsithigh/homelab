@@ -40,8 +40,6 @@ spec:
             path: /metadata/annotations/metallb.io~1loadBalancerIPs
             value: 192.168.18.201
   values:
-    rbac:
-      nodeStats: true
     persistence:
       enabled: true
       storageClass: nfs-internal-ssd
