@@ -1,0 +1,142 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beszel-agent-pi4
+  namespace: beszel
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: beszel-agent-pi4
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: beszel-agent-pi4
+    spec:
+      automountServiceAccountToken: false
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: pi4-server
+      containers:
+      - name: agent
+        image: henrygd/beszel-agent:0.21.2-alpine
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: DATA_DIR
+          value: /var/lib/beszel-agent
+        - name: HUB_URL
+          value: http://beszel-hub.beszel.svc.cluster.local:8090
+        - name: KEY
+          valueFrom:
+            secretKeyRef:
+              name: beszel-agent-auth
+              key: ssh-key
+        - name: LISTEN
+          value: "45876"
+        - name: SMART_DEVICES
+          value: /dev/sda:sat,/dev/sdb:sat
+        - name: TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: beszel-agent-auth
+              key: token
+        ports:
+        - name: ssh
+          containerPort: 45876
+          protocol: TCP
+        securityContext:
+          privileged: true
+        volumeMounts:
+        - name: agent-data
+          mountPath: /var/lib/beszel-agent
+        - name: disk-sda
+          mountPath: /dev/sda
+        - name: disk-sdb
+          mountPath: /dev/sdb
+      volumes:
+      - name: agent-data
+        persistentVolumeClaim:
+          claimName: beszel-agent-pi4-data
+      - name: disk-sda
+        hostPath:
+          path: /dev/sda
+          type: BlockDevice
+      - name: disk-sdb
+        hostPath:
+          path: /dev/sdb
+          type: BlockDevice
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beszel-agent-rpi5
+  namespace: beszel
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: beszel-agent-rpi5
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: beszel-agent-rpi5
+    spec:
+      automountServiceAccountToken: false
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: rpi5-worker
+      containers:
+      - name: agent
+        image: henrygd/beszel-agent:0.21.2-alpine
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: DATA_DIR
+          value: /var/lib/beszel-agent
+        - name: HUB_URL
+          value: http://beszel-hub.beszel.svc.cluster.local:8090
+        - name: KEY
+          valueFrom:
+            secretKeyRef:
+              name: beszel-agent-auth
+              key: ssh-key
+        - name: LISTEN
+          value: "45876"
+        - name: SMART_DEVICES
+          value: /dev/nvme0:nvme,/dev/nvme1:nvme
+        - name: TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: beszel-agent-auth
+              key: token
+        ports:
+        - name: ssh
+          containerPort: 45876
+          protocol: TCP
+        securityContext:
+          privileged: true
+        volumeMounts:
+        - name: agent-data
+          mountPath: /var/lib/beszel-agent
+        - name: disk-nvme0
+          mountPath: /dev/nvme0
+        - name: disk-nvme1
+          mountPath: /dev/nvme1
+      volumes:
+      - name: agent-data
+        persistentVolumeClaim:
+          claimName: beszel-agent-rpi5-data
+      - name: disk-nvme0
+        hostPath:
+          path: /dev/nvme0
+          type: BlockDevice
+      - name: disk-nvme1
+        hostPath:
+          path: /dev/nvme1
+          type: BlockDevice
