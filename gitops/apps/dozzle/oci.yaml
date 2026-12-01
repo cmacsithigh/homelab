@@ -28,6 +28,17 @@ spec:
       retries: 3
   interval: 60m
   targetNamespace: dozzle
+  postRenderers:
+  - kustomize:
+      patches:
+      - target:
+          kind: Service
+          name: dozzle
+          namespace: dozzle
+        patch: |-
+          - op: add
+            path: /metadata/annotations/metallb.io~1loadBalancerIPs
+            value: 192.168.18.201
   values:
     rbac:
       nodeStats: true
