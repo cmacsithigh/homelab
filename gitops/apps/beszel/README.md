@@ -37,3 +37,4 @@ still required. They listen on port `45876` and connect to
 
 These agents report host and SMART metrics. They do not expose Kubernetes
 workloads from the cluster's containerd runtime as Beszel container metrics.
+Flux image automation tracks numeric Beszel Agent tags ending in `-alpine`.
