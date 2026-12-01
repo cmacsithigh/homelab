@@ -4,7 +4,7 @@ metadata:
   name: beszel-agent
   namespace: flux-system
 spec:
-  image: ghcr.io/henrygd/beszel-agent
+  image: ghcr.io/henrygd/beszel/beszel-agent
   interval: 1h
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
