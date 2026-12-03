@@ -11,7 +11,7 @@ spec:
       name: homeassistant-data
   copyMethod: Direct
   retention:
-    keepDaily: 7
+    keepDaily: 3
   credentialProjection:
     enabled: true
   mover:

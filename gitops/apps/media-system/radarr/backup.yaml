@@ -11,7 +11,7 @@ spec:
       name: radarr-conf
   copyMethod: Direct
   retention:
-    keepDaily: 14
+    keepDaily: 3
   credentialProjection:
     enabled: true
   mover:

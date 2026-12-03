@@ -12,7 +12,7 @@ spec:
       name: ntfy-ntfy-data
   copyMethod: Direct
   retention:
-    keepDaily: 14
+    keepDaily: 3
   credentialProjection:
     enabled: true
   mover:

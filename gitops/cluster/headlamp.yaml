@@ -7,8 +7,7 @@ metadata:
 spec:
   interval: 10m0s
   dependsOn:
-    - name: base
-    - name: external-secrets
+  - name: base
   path: ./gitops/apps/headlamp
   prune: true
   retryInterval: 1m0s
@@ -19,5 +18,5 @@ spec:
   wait: true
   postBuild:
     substituteFrom:
-      - kind: Secret
-        name: headlamp-client
+    - kind: Secret
+      name: headlamp-client
