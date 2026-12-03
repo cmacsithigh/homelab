@@ -11,7 +11,7 @@ spec:
       name: sonarr-conf
   copyMethod: Direct
   retention:
-    keepdaily: 1
+    keepDaily: 1
   credentialProjection:
     enabled: true
   mover:
