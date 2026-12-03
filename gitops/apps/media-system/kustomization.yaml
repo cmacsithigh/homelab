@@ -10,6 +10,5 @@ resources:
 - radarr
 - seerr
 - sonarr
-- wizarr
 - shared-pvc.yaml
 - namespace.yaml
