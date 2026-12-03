@@ -12,7 +12,7 @@ spec:
       name: music-assistant-data
   copyMethod: Direct
   retention:
-    keepDaily: 3
+    keepdaily: 1
   credentialProjection:
     enabled: true
   mover:

@@ -12,7 +12,7 @@ spec:
       name: gatus-gatus-sidecar
   copyMethod: Direct
   retention:
-    keepDaily: 3
+    keepdaily: 1
   credentialProjection:
     enabled: true
   mover:
