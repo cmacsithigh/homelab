@@ -1,0 +1,79 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: authelia
+  namespace: flux-system
+spec:
+  interval: 120m
+  url: oci://ghcr.io/authelia/chartrepo/authelia
+  ref:
+    tag: 0.11.23
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: authelia
+  namespace: flux-system
+spec:
+  releaseName: authelia
+  chartRef:
+    kind: OCIRepository
+    name: authelia
+    namespace: flux-system
+  install:
+    createNamespace: false
+    remediation:
+      retries: 3
+  interval: 60m
+  targetNamespace: authelia-system
+  values:
+    service:
+      annotations:
+        metallb.io/loadBalancerIPs: 192.168.18.201
+      type: LoadBalancer
+      externalTrafficPolicy: Local
+    pod:
+      kind: StatefulSet
+      replicas: 1
+      enableServiceLinks: false
+      extraVolumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: authelia-data
+      - name: users
+        secret:
+          secretName: authelia-users
+          items:
+          - key: users_database.yml
+            path: users_database.yml
+      extraVolumeMounts:
+      - name: data
+        mountPath: /data
+      - name: users
+        mountPath: /secrets
+        readOnly: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+    configMap:
+      authentication_backend:
+        file:
+          enabled: true
+          path: /secrets/users_database.yml
+      access_control:
+        default_policy: deny
+      session:
+        cookies:
+        - domain: ciansheehy.co
+          subdomain: authelia
+      storage:
+        local:
+          enabled: true
+          path: /data/db.sqlite3
+      notifier:
+        filesystem:
+          enabled: true
+          filename: /data/notification.txt
