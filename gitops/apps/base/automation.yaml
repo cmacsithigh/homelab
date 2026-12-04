@@ -2,6 +2,51 @@
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
+  name: busybox
+  namespace: flux-system
+spec:
+  image: busybox
+  interval: 1h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: busybox
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: busybox
+  policy:
+    semver:
+      range: ">=0.0.1"
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: flux-instance
+  namespace: flux-system
+spec:
+  image: ghcr.io/fluxcd/flux-manifests
+  interval: 1h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: flux-instance
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: flux-instance
+  filterTags:
+    pattern: '^v(?P<version>.*)$'
+    extract: '$version'
+  policy:
+    semver:
+      range: ">=2.0.0 <3.0.0"
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
   name: flux-operator
   namespace: flux-system
 spec:
@@ -23,7 +68,7 @@ spec:
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageUpdateAutomation
 metadata:
-  name: flux-operator
+  name: flux-instance
   namespace: flux-system
 spec:
   interval: 10m
@@ -33,7 +78,7 @@ spec:
     namespace: flux-system
   update:
     strategy: Setters
-    path: ./gitops/apps/base/flux-operator.yaml
+    path: ./gitops/apps/base/
   git:
     checkout:
       ref:
