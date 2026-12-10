@@ -6,6 +6,9 @@ metadata:
 spec:
   interval: 120m
   url: oci://ghcr.io/helmforgedev/helm/ntfy
+  layerSelector:
+    mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+    operation: copy
   ref:
     tag: 2.0.1 # {"$imagepolicy": "flux-system:ntfy-chart:tag"}
 ---
