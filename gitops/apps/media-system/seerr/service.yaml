@@ -13,3 +13,16 @@ spec:
       name: http
   selector:
     app: seerr
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: seerr-public
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  ports:
+  - port: 80
+    targetPort: 8096
+  selector:
+    app: seerr
