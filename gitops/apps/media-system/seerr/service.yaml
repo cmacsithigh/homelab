@@ -23,6 +23,6 @@ spec:
   loadBalancerClass: tailscale
   ports:
   - port: 80
-    targetPort: 8096
+    targetPort: 5055
   selector:
     app: seerr
