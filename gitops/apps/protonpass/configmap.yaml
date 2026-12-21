@@ -61,6 +61,16 @@ data:
         "protonItemName": "POCKET_ID_ENCRYPTION_KEY"
       },
       {
+        "targetNamespace": "pocket-id-system",
+        "secretName": "pocket-id-database-credentials",
+        "protonItemName": "POCKET_ID_DATABASE_PASSWORD",
+        "postgresql": {
+          "username": "pocket_id",
+          "host": "pocket-id-pg-rw",
+          "database": "pocket_id"
+        }
+      },
+      {
         "targetNamespace": "pinepods",
         "secretName": "pinepods-oidc",
         "secretKey": "client-secret",
@@ -80,7 +90,13 @@ data:
       printf '%s %-5s %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$level" "$*"
     }
 
-    if ! jq -e 'type == "array" and length > 0 and all(.[]; .targetNamespace and .secretName and .secretKey and .protonItemName)' "$CONFIG_FILE" >/dev/null; then
+    if ! jq -e '
+      type == "array" and length > 0 and all(.[];
+        .targetNamespace and .secretName and .protonItemName and
+        (if .postgresql == null then .secretKey
+         else .postgresql | type == "object" and all(.username, .host, .database; type == "string" and length > 0)
+         end)
+      )' "$CONFIG_FILE" >/dev/null; then
       log ERROR "Invalid secret mapping configuration in $CONFIG_FILE"
       exit 1
     fi
@@ -110,10 +126,9 @@ data:
       unset vault_output
 
       while IFS= read -r mapping; do
-        local target_namespace secret_name secret_key proton_item_name item_metadata item_id share_id item_ref secret_value secret_file
+        local target_namespace secret_name proton_item_name item_metadata item_id share_id item_ref
         target_namespace=$(jq -r '.targetNamespace' <<< "$mapping")
         secret_name=$(jq -r '.secretName' <<< "$mapping")
-        secret_key=$(jq -r '.secretKey' <<< "$mapping")
         proton_item_name=$(jq -r '.protonItemName' <<< "$mapping")
 
         log INFO "Syncing item '$proton_item_name' to secret '$target_namespace/$secret_name'"
@@ -131,45 +146,39 @@ data:
         fi
 
         item_ref="pass://${share_id}/${item_id}"
-        local item_output
-        if ! item_output=$(pass-cli item view "$item_ref" --output json 2>&1); then
-          log ERROR "Unable to retrieve item '$proton_item_name': ${item_output:-no error output}"
+        local secret
+        if ! secret=$(pass-cli item view "$item_ref" --output json 2>/dev/null | jq -esc --argjson mapping "$mapping" '
+          first(.. | objects | .password? | select(type == "string" and length > 0)) as $password |
+          $mapping | {
+            apiVersion: "v1",
+            kind: "Secret",
+            metadata: {name: .secretName, namespace: .targetNamespace}
+          } + (if .postgresql then
+            .postgresql | {
+              type: "kubernetes.io/basic-auth",
+              data: {
+                username: .username,
+                password: $password,
+                DB_CONNECTION_STRING: "postgresql://\(.username | @uri):\($password | @uri)@\(.host):5432/\(.database | @uri)?sslmode=require"
+              }
+            }
+          else
+            {type: "Opaque", data: {(.secretKey): $password}}
+          end) | .data |= map_values(@base64)
+        ' 2>/dev/null); then
+          log ERROR "Unable to read a password from item '$proton_item_name'"
           ((failed += 1))
           continue
         fi
-        if ! secret_value=$(jq -er '[.. | objects | .password? | select(type == "string" and length > 0)] | first' <<< "$item_output"); then
-          log ERROR "Unable to extract a password from item '$proton_item_name'"
-          unset item_output
-          ((failed += 1))
-          continue
-        fi
-        unset item_output
 
-        if ! secret_file=$(mktemp); then
-          log ERROR "Unable to create a temporary file for secret '$target_namespace/$secret_name'"
-          ((failed += 1))
-          continue
-        fi
-        if ! printf '%s' "$secret_value" > "$secret_file"; then
-          log ERROR "Unable to write the temporary secret file for '$target_namespace/$secret_name'"
-          rm -f -- "$secret_file"
-          ((failed += 1))
-          continue
-        fi
-        unset secret_value
-
-        local apply_output
-        if apply_output=$(kubectl create secret generic "$secret_name" \
-          --namespace "$target_namespace" \
-          --from-file="$secret_key=$secret_file" \
-          --dry-run=client -o yaml 2>&1 | kubectl apply -f - 2>&1); then
-          log INFO "Synced secret '$target_namespace/$secret_name' (${apply_output:-kubectl apply completed})"
+        if kubectl apply -f - <<< "$secret" >/dev/null 2>&1; then
+          log INFO "Synced secret '$target_namespace/$secret_name'"
           ((succeeded += 1))
         else
-          log ERROR "Failed to sync secret '$target_namespace/$secret_name': ${apply_output:-kubectl apply failed}"
+          log ERROR "Failed to apply secret '$target_namespace/$secret_name'"
           ((failed += 1))
         fi
-        rm -f -- "$secret_file"
+        unset secret
       done < <(jq -c '.[]' "$CONFIG_FILE")
 
       if [[ "$failed" -eq 0 ]]; then
