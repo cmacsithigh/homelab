@@ -60,7 +60,7 @@ spec:
       PASSWORD: ""
       FULLNAME: ""
       EMAIL: ""
-      HOSTNAME: https://pinepods.ciansheehy.co
+      HOSTNAME: https://podcasts.ciansheehy.co
     extraEnv:
     - name: DB_TYPE
       value: postgresql
