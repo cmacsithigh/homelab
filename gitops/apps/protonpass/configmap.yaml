@@ -109,11 +109,14 @@ data:
       failed=0
 
       log INFO "Starting sync cycle $cycle ($mapping_count mappings)"
-      log INFO "Logging into Proton Pass..."
-      local login_output
-      if ! login_output=$(pass-cli login 2>&1); then
-        log ERROR "Proton Pass login failed: ${login_output:-no error output}"
-        return 1
+      if pass-cli test >/dev/null 2>&1; then
+        log INFO "Using existing Proton Pass session"
+      else
+        log INFO "Proton Pass session check failed; attempting login"
+        if ! pass-cli login >/dev/null 2>&1; then
+          log ERROR "Proton Pass login failed"
+          return 1
+        fi
       fi
 
       local vault_json
