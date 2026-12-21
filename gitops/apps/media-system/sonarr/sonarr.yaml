@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: sonarr
-        image: ghcr.io/hotio/sonarr:release-4.0.20.3014 # {"$imagepolicy": "flux-system:media-sonarr"}
+        image: ghcr.io/hotio/sonarr:nightly-5.0.0.3190 # {"$imagepolicy": "flux-system:media-sonarr"}
         env:
         - name: PUID
           value: "1000"
