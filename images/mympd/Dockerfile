@@ -1,4 +1,4 @@
-FROM ghcr.io/jcorporation/mympd/mympd:26.1.3
+FROM ghcr.io/jcorporation/mympd/mympd:27.0.0
 
 USER root
 
