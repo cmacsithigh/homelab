@@ -32,6 +32,12 @@ spec:
     remediation:
       retries: 10
   targetNamespace: flux-system
+  valuesFrom:
+  - kind: Secret
+    name: flux-web-oidc
+    valuesKey: client-secret
+    targetPath: web.config.authentication.oauth2.clientSecret
+    optional: true
   values:
     reporting:
       interval: 30s
@@ -39,10 +45,13 @@ spec:
       gatus.home-operations.com/enabled: "false"
     web:
       config:
+        baseURL: https://flux.ciansheehy.co
         authentication:
-          anonymous:
-            groups:
-            - flux-admin
-            username: flux
-          type: Anonymous
+          type: OAuth2
+          oauth2:
+            provider: OIDC
+            clientID: flux
+            # The operator exits on an empty secret; overridden by flux-web-oidc once synced
+            clientSecret: pending-sync
+            issuerURL: https://pocketid.ciansheehy.co
       enabled: true

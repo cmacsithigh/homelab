@@ -9,6 +9,13 @@ data:
     storage:
       type: sqlite
       path: /config/data.db
+    security:
+      oidc:
+        issuer-url: https://pocketid.ciansheehy.co
+        redirect-url: https://gatus.ciansheehy.co/authorization-code/callback
+        client-id: gatus
+        client-secret: ${GATUS_OIDC_CLIENT_SECRET}
+        scopes: ["openid"]
     alerting:
       ntfy:
         url: http://ntfy-ntfy.ntfy-system.svc.cluster.local

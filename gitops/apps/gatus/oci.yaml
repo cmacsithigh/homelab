@@ -44,6 +44,13 @@ spec:
       items:
       - key: config.yaml
         path: config.yaml
+    gatus:
+      extraEnv:
+      - name: GATUS_OIDC_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: gatus-oidc
+            key: client-secret
     persistence:
       enabled: true
       storageClass: nfs-internal-ssd

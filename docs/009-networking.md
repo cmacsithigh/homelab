@@ -44,6 +44,8 @@ dashboard, not in this repository. Hostnames referenced here:
 | Hostname                 | Service        |
 | ------------------------ | -------------- |
 | `home.ciansheehy.co`     | Home Assistant |
+| `flux.ciansheehy.co`     | Flux web UI    |
+| `gatus.ciansheehy.co`    | Gatus          |
 | `headlamp.ciansheehy.co` | Headlamp       |
 | `ntfy.ciansheehy.co`     | ntfy           |
 | `pocketid.ciansheehy.co` | Pocket ID      |
@@ -62,8 +64,17 @@ DNS-01. Nothing requests a certificate from it yet.
 ## Sign-in
 
 Pocket ID is the OIDC provider. The K3s API server trusts it
-(`k3s_server_config.yaml`) with client ID `headlamp`, and Headlamp signs users
-in through it.
+(`k3s_server_config.yaml`) with client ID `headlamp`.
+
+| App         | Client ID  | Callback URL                                             | Access                                           |
+| ----------- | ---------- | -------------------------------------------------------- | ------------------------------------------------ |
+| Headlamp    | `headlamp` | `https://headlamp.ciansheehy.co/oidc-callback`           | `admins` and `regular` groups                    |
+| Flux web UI | `flux`     | `https://flux.ciansheehy.co/oauth2/callback`             | `admins` and `regular`, see [GitOps](./006-gitops.md#web-ui) |
+| Gatus       | `gatus`    | `https://gatus.ciansheehy.co/authorization-code/callback` | Anyone allowed to use the client in Pocket ID    |
+
+Gatus does not read groups, so restrict its client to the right groups in Pocket
+ID. Sign in through its hostname: the LAN address cannot complete a login. Gatus
+also needs to reach Pocket ID when it starts, and exits if it cannot.
 
 ## Health checks and alerts
 

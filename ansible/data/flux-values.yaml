@@ -4,11 +4,4 @@ reporting:
 commonAnnotations:
   gatus.home-operations.com/enabled: "false"
 web:
-  config:
-    authentication:
-      anonymous:
-        groups:
-          - flux-admin
-        username: flux
-      type: Anonymous
-  enabled: true
+  enabled: false

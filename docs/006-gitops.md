@@ -107,5 +107,22 @@ flux reconcile kustomization <name> --with-source
 flux logs --level=error
 ```
 
-The Flux Operator web UI is enabled with anonymous access mapped to the
-`flux-admin` group.
+## Web UI
+
+The Flux Operator serves a web UI on port `9080` of the `flux-operator` service,
+at `https://flux.ciansheehy.co`. Users sign in with Pocket ID and their groups
+map to roles in `gitops/apps/base/rbac.yaml`:
+
+| Pocket ID group | Role              | Access                                                      |
+| --------------- | ----------------- | ----------------------------------------------------------- |
+| `admins`        | `flux-web-admin`  | Read everything, and reconcile, suspend, resume and restart |
+| `regular`       | `flux-web-reader` | Read Flux resources and workloads, but not Secrets          |
+
+The operator will not start with an empty client secret, so the `HelmRelease`
+carries a placeholder that `flux-web-oidc` overrides once Proton Pass has synced
+it. Until then sign-in fails but reconciliation works. The secret is picked up
+on the next hourly reconcile, or straight away with:
+
+```bash
+flux reconcile helmrelease flux-operator -n flux-system
+```
