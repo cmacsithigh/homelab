@@ -15,13 +15,11 @@ all:
       hosts:
         server:
         rpi5-worker:
-        rc2:
 
 
     k3s_nodes:
       hosts:
         rpi5-worker:
-        rc2:
 
 
     k3s_server:

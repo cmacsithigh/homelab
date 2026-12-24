@@ -49,11 +49,12 @@ spec:
         - containerPort: 8123
         securityContext:
           privileged: true
-        requests:
-          cpu: 10m
-          memory: 256Mi
-        limits:
-          memory: 512Mi
+        resources:
+          requests:
+            cpu: 10m
+            memory: 256Mi
+          limits:
+            memory: 512Mi
         volumeMounts:
         - mountPath: /config
           name: config

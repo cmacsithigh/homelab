@@ -9,7 +9,7 @@ provisioned with Ansible and managed with Flux.
 | -------------- | --------------- | --------------- | ----------------------------------------------------------------- |
 | `server`       | `pi4-server`    | `192.168.18.10` | K3s server, NFS server for the external HDD and the Kopia backups |
 | `rpi5-worker`  | `rpi5-worker`   | `192.168.18.14` | K3s agent, NFS server for the internal SSD, MetalLB announcer     |
-| `rc2`          | `rc2`           | `192.168.18.11` | Hallway speaker (Snapcast client)                                 |
+| `rc2`          | none            | `192.168.18.11` | Hallway speaker (Snapcast client)                                 |
 | `rc0`          | none            | `192.168.18.13` | Bedroom speaker (Snapcast client)                                 |
 
 ## Repository layout
