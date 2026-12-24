@@ -69,12 +69,6 @@ data:
           "host": "pocket-id-pg-rw",
           "database": "pocket_id"
         }
-      },
-      {
-        "targetNamespace": "pinepods",
-        "secretName": "pinepods-oidc",
-        "secretKey": "client-secret",
-        "protonItemName": "PINEPODS_CLIENT_SECRET"
       }
     ]
   sync-secrets.sh: |
