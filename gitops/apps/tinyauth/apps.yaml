@@ -1,0 +1,14 @@
+---
+# One block per protected app. Anything not listed here is denied.
+# The deny policy requires each OAUTH_WHITELIST. They match every email, because
+# Pocket ID decides who can sign in and OAUTH_GROUPS decides who can open an app.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tinyauth-apps
+data:
+  TINYAUTH_AUTH_ACLS_POLICY: deny
+  TINYAUTH_OAUTH_WHITELIST: /.*/
+  TINYAUTH_APPS_NZBGET_CONFIG_DOMAIN: nzbget.ciansheehy.co
+  TINYAUTH_APPS_NZBGET_OAUTH_GROUPS: admins
+  TINYAUTH_APPS_NZBGET_OAUTH_WHITELIST: /.*/

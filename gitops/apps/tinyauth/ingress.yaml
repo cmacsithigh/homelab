@@ -1,0 +1,21 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tinyauth
+  annotations:
+    gatus.home-operations.com/enabled: "false"
+    traefik.ingress.kubernetes.io/router.middlewares: tinyauth-https-proto@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: auth.ciansheehy.co
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: tinyauth
+            port:
+              name: http

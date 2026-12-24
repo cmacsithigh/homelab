@@ -21,3 +21,5 @@ resources:
 - renovate.yaml
 - sound-system.yaml
 - tailscale.yaml
+- tinyauth.yaml
+- traefik.yaml

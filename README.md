@@ -28,8 +28,8 @@ provisioned with Ansible and managed with Flux.
 | Area          | Components                                                                                   |
 | ------------- | -------------------------------------------------------------------------------------------- |
 | GitOps        | Flux Operator and `FluxInstance`, image automation, Renovate (in-cluster CronJob)            |
-| Networking    | MetalLB (L2), cloudflared tunnel, Tailscale operator, cert-manager (Let's Encrypt DNS-01)    |
-| Identity      | Pocket ID (OIDC for the K3s API server and Headlamp)                                         |
+| Networking    | MetalLB (L2), cloudflared tunnel, Traefik, Tailscale operator, cert-manager (DNS-01)         |
+| Identity      | Pocket ID (OIDC), Tinyauth in front of apps without OIDC support                             |
 | Secrets       | Proton Pass sync (custom), External Secrets operator                                         |
 | Storage       | Two NFS subdir provisioners, CloudNativePG, Kopiur (Kopia) backups                           |
 | Observability | Gatus with gatus-sidecar, Beszel, ntfy, Flux alerts to ntfy, Headlamp                        |

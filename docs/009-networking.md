@@ -49,6 +49,8 @@ dashboard, not in this repository. Hostnames referenced here:
 | `headlamp.ciansheehy.co` | Headlamp       |
 | `ntfy.ciansheehy.co`     | ntfy           |
 | `pocketid.ciansheehy.co` | Pocket ID      |
+| `auth.ciansheehy.co`     | Tinyauth, through Traefik |
+| `nzbget.ciansheehy.co`   | NZBGet, through Traefik |
 
 ## Tailnet access
 
@@ -71,6 +73,7 @@ Pocket ID is the OIDC provider. The K3s API server trusts it
 | Headlamp    | `headlamp` | `https://headlamp.ciansheehy.co/oidc-callback`           | `admins` and `regular` groups                    |
 | Flux web UI | `flux`     | `https://flux.ciansheehy.co/oauth2/callback`             | `admins` and `regular`, see [GitOps](./006-gitops.md#web-ui) |
 | Gatus       | `gatus`    | `https://status.ciansheehy.co/authorization-code/callback` | `admins` only, enforced in Pocket ID             |
+| Tinyauth    | `tinyauth` | `https://auth.ciansheehy.co/api/oauth/callback/pocketid` | Per app, see [below](#apps-behind-tinyauth)      |
 
 ### Gatus is admins only
 
@@ -88,6 +91,27 @@ health badges and uptime figures are served without a login.
 
 Sign in through the hostname, because the LAN address cannot complete a login.
 Gatus also needs to reach Pocket ID when it starts, and exits if it cannot.
+
+### Apps behind Tinyauth
+
+Apps without their own OIDC support sit behind Traefik (`gitops/apps/traefik`),
+which asks Tinyauth (`gitops/apps/tinyauth`) to check each request. Tinyauth
+signs people in with Pocket ID.
+
+To protect another app:
+
+1. Add its three `TINYAUTH_APPS_<NAME>_*` lines to
+   `gitops/apps/tinyauth/apps.yaml`. An app that is not listed is denied.
+2. Add an `Ingress` like `gitops/apps/media-system/nzbget/ingress.yaml`. The
+   `tinyauth-protect@kubernetescrd` middleware is what enforces the login, so an
+   Ingress without it is public.
+3. In the Cloudflare dashboard, route the hostname to
+   `http://traefik.traefik.svc.cluster.local:80`.
+
+Only the public hostname is protected. A `LoadBalancer` address still reaches
+the app directly, so remove it once the hostname works. Rules are kept in the
+ConfigMap and not in Ingress annotations, because Tinyauth drops annotation
+rules without failing if it cannot reach the Kubernetes API when it starts.
 
 ## Health checks and alerts
 

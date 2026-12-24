@@ -1,0 +1,38 @@
+---
+# cloudflared reaches Traefik over HTTP, but every public hostname is HTTPS
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: https-proto
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: https
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: forward-auth
+spec:
+  forwardAuth:
+    address: http://tinyauth.tinyauth.svc.cluster.local:3000/api/auth/traefik
+    # Safe because Traefik strips forwarded headers sent by clients
+    trustForwardHeader: true
+    authResponseHeaders:
+    - Remote-User
+    - Remote-Name
+    - Remote-Email
+    - Remote-Groups
+    - Remote-Sub
+    - Authorization
+---
+# Add to an Ingress as tinyauth-protect@kubernetescrd
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: protect
+spec:
+  chain:
+    middlewares:
+    - name: https-proto
+    - name: forward-auth

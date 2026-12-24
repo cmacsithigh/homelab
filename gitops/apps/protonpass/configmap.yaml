@@ -87,6 +87,12 @@ data:
         "secretName": "gatus-oidc",
         "secretKey": "client-secret",
         "protonItemName": "GATUS_CLIENT_SECRET"
+      },
+      {
+        "targetNamespace": "tinyauth",
+        "secretName": "tinyauth-oidc",
+        "secretKey": "client-secret",
+        "protonItemName": "TINYAUTH_CLIENT_SECRET"
       }
     ]
   sync-secrets.sh: |

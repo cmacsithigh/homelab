@@ -1,0 +1,90 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tinyauth
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tinyauth
+  template:
+    metadata:
+      labels:
+        app: tinyauth
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: tinyauth
+        image: ghcr.io/tinyauthapp/tinyauth:v5.2.0 # {"$imagepolicy": "flux-system:tinyauth"}
+        envFrom:
+        - configMapRef:
+            name: tinyauth-apps
+        env:
+        - name: TINYAUTH_APPURL
+          value: https://auth.ciansheehy.co
+        - name: TINYAUTH_LABELPROVIDER
+          value: none
+        # Sessions are lost on restart, which only means another trip to Pocket ID
+        - name: TINYAUTH_DATABASE_DRIVER
+          value: memory
+        - name: TINYAUTH_ANALYTICS_ENABLED
+          value: "false"
+        - name: TINYAUTH_RESOURCES_ENABLED
+          value: "false"
+        - name: TINYAUTH_AUTH_SECURECOOKIE
+          value: "true"
+        - name: TINYAUTH_LOG_STREAMS_AUDIT_ENABLED
+          value: "true"
+        - name: TINYAUTH_OAUTH_AUTOREDIRECT
+          value: pocketid
+        - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_NAME
+          value: Pocket ID
+        - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLIENTID
+          value: tinyauth
+        - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLIENTSECRET
+          valueFrom:
+            secretKeyRef:
+              name: tinyauth-oidc
+              key: client-secret
+        - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_AUTHURL
+          value: https://pocketid.ciansheehy.co/authorize
+        - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_TOKENURL
+          value: https://pocketid.ciansheehy.co/api/oidc/token
+        - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_USERINFOURL
+          value: https://pocketid.ciansheehy.co/api/oidc/userinfo
+        - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_REDIRECTURL
+          value: https://auth.ciansheehy.co/api/oauth/callback/pocketid
+        - name: TINYAUTH_OAUTH_PROVIDERS_POCKETID_SCOPES
+          value: openid email profile groups
+        ports:
+        - name: http
+          containerPort: 3000
+        readinessProbe:
+          httpGet:
+            path: /api/healthz
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /api/healthz
+            port: http
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi

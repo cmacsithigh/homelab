@@ -36,6 +36,7 @@ Mappings live in `gitops/apps/protonpass/configmap.yaml`:
 | `BESZEL_CLIENT_SECRET`        | `beszel/beszel-oidc`                              | `client-secret`  |
 | `FLUX_CLIENT_SECRET`          | `flux-system/flux-web-oidc`                       | `client-secret`  |
 | `GATUS_CLIENT_SECRET`         | `gatus-system/gatus-oidc`                         | `client-secret`  |
+| `TINYAUTH_CLIENT_SECRET`      | `tinyauth/tinyauth-oidc`                          | `client-secret`  |
 
 A mapping with a `postgresql` block produces a `kubernetes.io/basic-auth`
 secret holding `username`, `password` and a ready-made `DB_CONNECTION_STRING`.
