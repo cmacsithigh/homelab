@@ -1,0 +1,76 @@
+# Networking and access
+
+## LAN addresses
+
+MetalLB hands out `192.168.18.201` to `192.168.18.240` in L2 mode
+(`gitops/apps/metallb/deploy/ip-ranges.yaml`), announced from `rpi5-worker`
+only. The router's DHCP range must stop below `.201`, see
+[Manual setup](./001-manual-init.md).
+
+Every `LoadBalancer` service pins its address with the
+`metallb.io/loadBalancerIPs` annotation:
+
+| Address          | Service         | Port   |
+| ---------------- | --------------- | ------ |
+| `192.168.18.202` | Home Assistant  | `80`   |
+| `192.168.18.203` | Headlamp        |        |
+| `192.168.18.204` | Music Assistant | `8095` |
+| `192.168.18.205` | Beszel Hub      | `8090` |
+| `192.168.18.209` | Gatus           | `80`   |
+| `192.168.18.211` | ntfy            |        |
+| `192.168.18.220` | Seerr           | `5055` |
+| `192.168.18.221` | Jellyfin        | `8096` |
+| `192.168.18.222` | Prowlarr        | `9696` |
+| `192.168.18.223` | Radarr          | `7878` |
+| `192.168.18.224` | Sonarr          | `8989` |
+| `192.168.18.225` | Maintainerr     | `6246` |
+| `192.168.18.227` | Dispatcharr     | `80`   |
+| `192.168.18.229` | NZBGet          | `6789` |
+| `192.168.18.232` | Pocket ID       |        |
+
+Update this table when adding a service. Free addresses: `.201`, `.206` to
+`.208`, `.210`, `.212` to `.219`, `.226`, `.228`, `.230`, `.231` and `.233` to
+`.240`.
+
+Music Assistant and Snapserver use host networking on `pi4-server`, so the
+Snapcast ports are reached on the node address, `192.168.18.10`.
+
+## Public access
+
+A cloudflared DaemonSet (`gitops/apps/cloudflared`) runs a Cloudflare Tunnel.
+The public hostnames and their routes are configured in the Cloudflare
+dashboard, not in this repository. Hostnames referenced here:
+
+| Hostname                 | Service        |
+| ------------------------ | -------------- |
+| `home.ciansheehy.co`     | Home Assistant |
+| `headlamp.ciansheehy.co` | Headlamp       |
+| `ntfy.ciansheehy.co`     | ntfy           |
+| `pocketid.ciansheehy.co` | Pocket ID      |
+
+## Tailnet access
+
+The Tailscale operator (`gitops/apps/tailscale`) exposes a service to the
+tailnet when the service sets `loadBalancerClass: tailscale`. Headlamp,
+Jellyfin, Seerr and Dispatcharr each have one.
+
+## Certificates
+
+cert-manager has a `letsencrypt-cloudflare` `ClusterIssuer` using Cloudflare
+DNS-01. Nothing requests a certificate from it yet.
+
+## Sign-in
+
+Pocket ID is the OIDC provider. The K3s API server trusts it
+(`k3s_server_config.yaml`) with client ID `headlamp`, and Headlamp signs users
+in through it.
+
+## Health checks and alerts
+
+- gatus-sidecar creates a Gatus endpoint for every Service, Ingress and
+  HTTPRoute. A `MutatingAdmissionPolicy` adds an ntfy alert to each Service
+  that does not define its own. Opt a service out with the annotation
+  `gatus.home-operations.com/enabled: "false"`.
+- Gatus, Flux image updates and NZBGet all publish to the `homelab` ntfy
+  topic.
+- Beszel collects host and SMART metrics from `pi4-server` and `rpi5-worker`.

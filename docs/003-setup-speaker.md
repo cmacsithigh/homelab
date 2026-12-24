@@ -12,7 +12,7 @@ ansible-playbook ./ansible/playbooks/initalise_speakers.yaml
 
 ## Setup snapcast
 
-After you've setup the raspberry pi with the bonnet and hooked it up to one of your speakers all that is left is to install snapclient. Music Assistant manages the Snapcast server, exposed at `192.168.18.230`; this playbook configures the clients to connect to it.
+After you've setup the raspberry pi with the bonnet and hooked it up to one of your speakers all that is left is to install snapclient. Music Assistant manages the Snapcast server. The playbook installs the pinned `snapcast_version` and points the clients at `snapcast_host`, set on the `speaker_server` group in `ansible/inventory/hosts.yaml`.
 
 ```bash
 ansible-playbook ./ansible/playbooks/snapcast.yaml

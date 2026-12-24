@@ -6,7 +6,6 @@ LAN addresses are defined by the services in this directory:
 
 | App          | URL                          |
 | ------------ | ---------------------------- |
-| Bazarr       | `http://192.168.18.230`      |
 | Jellyfin     | `http://192.168.18.221:8096` |
 | Maintainerr  | `http://192.168.18.225:6246` |
 | NZBGet       | `http://192.168.18.229:6789` |
@@ -14,10 +13,13 @@ LAN addresses are defined by the services in this directory:
 | Radarr       | `http://192.168.18.223:7878` |
 | Seerr        | `http://192.168.18.220:5055` |
 | Sonarr       | `http://192.168.18.224:8989` |
-| Wizarr       | `http://192.168.18.226:5690` |
 
-Bazarr's config PVC uses `local-path` storage because its SQLite database is
-not supported on NFS.
+Jellyfin and Seerr are also exposed on the tailnet. Dispatcharr runs in its own
+namespace, at `http://192.168.18.227`.
+
+Each app keeps its config on a `<app>-conf` PVC on `nfs-internal-ssd`, backed
+up daily (see [Backup and restore](../../../docs/008-backup-restore.md)). Jellyfin,
+NZBGet, Radarr and Sonarr share the `media-storage` PVC, mounted at `/data`.
 
 ## NZBGet notifications
 

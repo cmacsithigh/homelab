@@ -1,25 +1,28 @@
 # Migrate a PostgreSQL cluster to SSD storage
 
-This procedure migrates one CloudNativePG cluster from `nfs-storage` to
-`nfs-internal-ssd`. PVC storage classes cannot be changed in place. It uses
-Dispatcharr as the example; complete that migration independently, then repeat
-the procedure for Keycloak with its own cluster and application names.
+This procedure migrates one CloudNativePG cluster from one storage class to
+another, for example to `nfs-internal-ssd`. PVC storage classes cannot be
+changed in place. It uses Dispatcharr as the example.
 
-The Dispatcharr source cluster is `dispatcharr-postgres` and its SSD target is
-`dispatcharr-pg`, in namespace `media-system`. Keep the application pointed at
+> The Dispatcharr migration is complete: `dispatcharr-pg` is the only cluster
+> left, on `nfs-internal-ssd`. The steps are kept as a worked example for the
+> next migration.
+
+The Dispatcharr source cluster was `dispatcharr-postgres` and its SSD target is
+`dispatcharr-pg`, in namespace `dispatcharr`. Keep the application pointed at
 the source until the target is promoted.
 
 ## Prepare and synchronize
 
 1. Reconcile Flux to create the SSD target Cluster document in
-   `gitops/apps/media-system/dispatcharr/postgresql.yaml`. It bootstraps from
+   `gitops/apps/dispatcharr/postgresql.yaml`. It bootstraps from
    the source and remains a streaming replica. The target uses the source
    cluster's replication TLS secrets and application-user secret.
 2. Wait until the target is ready and its instance pod exists:
 
 ```sh
-kubectl get cluster dispatcharr-pg -n media-system
-kubectl get pods -n media-system -l cnpg.io/cluster=dispatcharr-pg
+kubectl get cluster dispatcharr-pg -n dispatcharr
+kubectl get pods -n dispatcharr -l cnpg.io/cluster=dispatcharr-pg
 ```
 
    During bootstrap, CNPG creates temporary `*-pgbasebackup-*` pods. They run
@@ -28,7 +31,7 @@ kubectl get pods -n media-system -l cnpg.io/cluster=dispatcharr-pg
 3. Check that the target is streaming and has replayed all WAL it has received:
 
 ```sh
-kubectl exec -n media-system dispatcharr-pg-1 -- \
+kubectl exec -n dispatcharr dispatcharr-pg-1 -- \
    psql -U postgres -d postgres -tAc \
    "SELECT status, pg_last_wal_receive_lsn() = pg_last_wal_replay_lsn() FROM pg_stat_wal_receiver;"
 ```
@@ -38,26 +41,26 @@ kubectl exec -n media-system dispatcharr-pg-1 -- \
 ## Cut over Dispatcharr
 
 1. Stop Dispatcharr writes by setting `spec.replicas` to `0` in
-   `gitops/apps/media-system/dispatcharr/dispatcharr.yaml`; wait for Flux to
+   `gitops/apps/dispatcharr/dispatcharr.yaml`; wait for Flux to
    apply the change.
 2. Rerun the replication query above. Continue only when it reports
    `streaming|t`.
 3. In the `dispatcharr-pg` Cluster document in
-   `gitops/apps/media-system/dispatcharr/postgresql.yaml`, set
+   `gitops/apps/dispatcharr/postgresql.yaml`, set
    `spec.replica.enabled` to `false`. Reconcile Flux and wait for the target to
    become primary:
 
 ```sh
-kubectl exec -n media-system dispatcharr-pg-1 -- psql -U postgres -d postgres -tAc "SELECT NOT pg_is_in_recovery();"
+kubectl exec -n dispatcharr dispatcharr-pg-1 -- psql -U postgres -d postgres -tAc "SELECT NOT pg_is_in_recovery();"
 ```
 
    Continue when the result is `t`.
 4. Set `POSTGRES_HOST` to `dispatcharr-pg-rw` in
-   `gitops/apps/media-system/dispatcharr/config.yaml` and restore
+   `gitops/apps/dispatcharr/config.yaml` and restore
    `spec.replicas` to `1`. Reconcile Flux.
 5. Verify Dispatcharr is healthy and can read and write its data. In the
    `dispatcharr-pg` Cluster document in
-   `gitops/apps/media-system/dispatcharr/postgresql.yaml`, remove:
+   `gitops/apps/dispatcharr/postgresql.yaml`, remove:
    - The entire `spec.replica` section, including `enabled` and `source`.
    - The entire `spec.externalClusters` section, including the source
      connection parameters and replication TLS secret references.

@@ -69,6 +69,12 @@ data:
           "host": "pocket-id-pg-rw",
           "database": "pocket_id"
         }
+      },
+      {
+        "targetNamespace": "beszel",
+        "secretName": "beszel-oidc",
+        "secretKey": "client-secret",
+        "protonItemName": "BESZEL_CLIENT_SECRET"
       }
     ]
   sync-secrets.sh: |
