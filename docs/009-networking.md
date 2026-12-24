@@ -72,10 +72,22 @@ Pocket ID is the OIDC provider. The K3s API server trusts it
 | Flux web UI | `flux`     | `https://flux.ciansheehy.co/oauth2/callback`             | `admins` and `regular`, see [GitOps](./006-gitops.md#web-ui) |
 | Gatus       | `gatus`    | `https://status.ciansheehy.co/authorization-code/callback` | `admins` only, enforced in Pocket ID             |
 
-Gatus does not read groups, so nothing in this repository limits who can sign in.
-Restrict the `gatus` client to the `admins` group under its allowed user groups
-in Pocket ID. Sign in through its hostname: the LAN address cannot complete a login. Gatus
-also needs to reach Pocket ID when it starts, and exits if it cannot.
+### Gatus is admins only
+
+Gatus does not read groups, so nothing in this repository limits who can sign
+in. The restriction lives on the `gatus` client in Pocket ID:
+
+1. Open the `gatus` OIDC client in the Pocket ID admin UI.
+2. Under **Allowed User Groups**, select only `admins` and save.
+3. Check that the client shows as **Restricted**. An unrestricted client lets
+   any Pocket ID user in.
+
+Repeat this if the client is ever recreated. Someone removed from `admins` keeps
+access until their Gatus session ends, up to 8 hours, or Gatus restarts. The
+health badges and uptime figures are served without a login.
+
+Sign in through the hostname, because the LAN address cannot complete a login.
+Gatus also needs to reach Pocket ID when it starts, and exits if it cannot.
 
 ## Health checks and alerts
 

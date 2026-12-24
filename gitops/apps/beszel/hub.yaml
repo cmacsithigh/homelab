@@ -29,6 +29,9 @@ spec:
   interval: 60m
   targetNamespace: beszel
   values:
+    env:
+      DISABLE_PASSWORD_AUTH: "true"
+      USER_CREATION: "true"
     persistentVolumeClaim:
       enabled: true
       storageClass: nfs-internal-ssd
