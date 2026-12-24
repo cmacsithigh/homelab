@@ -75,6 +75,7 @@ Pocket ID is the OIDC provider. The K3s API server trusts it
 | Headlamp    | `headlamp` | `https://headlamp.ciansheehy.co/oidc-callback`           | `admins` and `regular` groups                    |
 | Flux web UI | `flux`     | `https://flux.ciansheehy.co/oauth2/callback`             | `admins` and `regular`, see [GitOps](./006-gitops.md#web-ui) |
 | Gatus       | `gatus`    | `https://status.ciansheehy.co/authorization-code/callback` | `admins` only, enforced in Pocket ID             |
+| Home Assistant | `homeassistant` (public client) | `https://home.ciansheehy.co/auth/oidc/callback` | `admins` as administrators, `regular` as users |
 | Tinyauth    | `tinyauth` | `https://auth.ciansheehy.co/api/oauth/callback/pocketid` | Per app, see [below](#apps-behind-tinyauth)      |
 
 ### Gatus is admins only
@@ -114,6 +115,15 @@ Only the public hostname is protected. A `LoadBalancer` address still reaches
 the app directly, so remove it once the hostname works. Rules are kept in the
 ConfigMap and not in Ingress annotations, because Tinyauth drops annotation
 rules without failing if it cannot reach the Kubernetes API when it starts.
+
+### Home Assistant sign-in
+
+The `install-oidc` init container installs
+[hass-oidc-auth](https://github.com/christiaangoossens/hass-oidc-auth). To update
+it, change `OIDC_VERSION` and `OIDC_SHA256` together. If the download fails, Home
+Assistant still starts and the password login still works.
+
+Groups are only applied when an account is first created.
 
 ## Health checks and alerts
 

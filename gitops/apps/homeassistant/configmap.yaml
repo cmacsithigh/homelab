@@ -376,6 +376,17 @@ data:
           allow_bypass_login: true
         - type: homeassistant
 
+    auth_oidc:
+      client_id: homeassistant
+      discovery_url: https://pocketid.ciansheehy.co/.well-known/openid-configuration
+      display_name: Pocket ID
+      features:
+        # Remove once everyone's existing account has been linked
+        automatic_user_linking: true
+      roles:
+        admin: admins
+        user: regular
+
     automation: !include automations.yaml
     script: !include scripts.yaml
   scripts.yaml: |-

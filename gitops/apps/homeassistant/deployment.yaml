@@ -38,6 +38,36 @@ spec:
           name: config
         - mountPath: /tmp/homeassistant-config
           name: homeassistant-config
+      - name: install-oidc
+        image: busybox:1.38.0 # {"$imagepolicy": "flux-system:busybox"}
+        env:
+        - name: OIDC_VERSION
+          value: 1.4.0
+        # Digest of hass-oidc-auth.zip, update it together with the version
+        - name: OIDC_SHA256
+          value: b0d27b8128ccc9bdca9f0962fd5fa44c5c790c34fa6c01851b73a8ac4b43a0fb
+        command:
+        - sh
+        - -c
+        - |
+          components=/config/custom_components
+          target=$components/auth_oidc
+          staging=$components/.auth_oidc.new
+          if grep -qF "\"version\": \"$OIDC_VERSION\"" $target/manifest.json 2>/dev/null; then
+            echo "auth_oidc $OIDC_VERSION already installed"; exit 0
+          fi
+
+          # Never block Home Assistant from starting if this fails
+          mkdir -p $components && rm -rf $staging &&
+          wget -T 30 -O /tmp/oidc.zip https://github.com/christiaangoossens/hass-oidc-auth/releases/download/v$OIDC_VERSION/hass-oidc-auth.zip &&
+          echo "$OIDC_SHA256  /tmp/oidc.zip" | sha256sum -c &&
+          unzip -q /tmp/oidc.zip -d $staging &&
+          rm -rf $target && mv $staging $target &&
+          echo "Installed auth_oidc $OIDC_VERSION" ||
+          echo "Could not install auth_oidc $OIDC_VERSION"
+        volumeMounts:
+        - mountPath: /config
+          name: config
       containers:
       - env:
         - name: TZ
