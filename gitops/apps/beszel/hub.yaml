@@ -31,6 +31,9 @@ spec:
   values:
     env:
       DISABLE_PASSWORD_AUTH: "true"
+      OAUTH_DEFAULT_USER_ROLE: "readonly"
+      OAUTH_DISABLE_POPUP: "true"
+      SHARE_ALL_SYSTEMS: "true"
       USER_CREATION: "true"
     persistentVolumeClaim:
       enabled: true
