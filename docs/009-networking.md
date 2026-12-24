@@ -45,7 +45,7 @@ dashboard, not in this repository. Hostnames referenced here:
 | ------------------------ | -------------- |
 | `home.ciansheehy.co`     | Home Assistant |
 | `flux.ciansheehy.co`     | Flux web UI    |
-| `gatus.ciansheehy.co`    | Gatus          |
+| `status.ciansheehy.co`   | Gatus          |
 | `headlamp.ciansheehy.co` | Headlamp       |
 | `ntfy.ciansheehy.co`     | ntfy           |
 | `pocketid.ciansheehy.co` | Pocket ID      |
@@ -70,10 +70,11 @@ Pocket ID is the OIDC provider. The K3s API server trusts it
 | ----------- | ---------- | -------------------------------------------------------- | ------------------------------------------------ |
 | Headlamp    | `headlamp` | `https://headlamp.ciansheehy.co/oidc-callback`           | `admins` and `regular` groups                    |
 | Flux web UI | `flux`     | `https://flux.ciansheehy.co/oauth2/callback`             | `admins` and `regular`, see [GitOps](./006-gitops.md#web-ui) |
-| Gatus       | `gatus`    | `https://gatus.ciansheehy.co/authorization-code/callback` | Anyone allowed to use the client in Pocket ID    |
+| Gatus       | `gatus`    | `https://status.ciansheehy.co/authorization-code/callback` | `admins` only, enforced in Pocket ID             |
 
-Gatus does not read groups, so restrict its client to the right groups in Pocket
-ID. Sign in through its hostname: the LAN address cannot complete a login. Gatus
+Gatus does not read groups, so nothing in this repository limits who can sign in.
+Restrict the `gatus` client to the `admins` group under its allowed user groups
+in Pocket ID. Sign in through its hostname: the LAN address cannot complete a login. Gatus
 also needs to reach Pocket ID when it starts, and exits if it cannot.
 
 ## Health checks and alerts

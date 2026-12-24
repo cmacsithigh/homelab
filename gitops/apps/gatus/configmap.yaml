@@ -12,7 +12,7 @@ data:
     security:
       oidc:
         issuer-url: https://pocketid.ciansheehy.co
-        redirect-url: https://gatus.ciansheehy.co/authorization-code/callback
+        redirect-url: https://status.ciansheehy.co/authorization-code/callback
         client-id: gatus
         client-secret: ${GATUS_OIDC_CLIENT_SECRET}
         scopes: ["openid"]
