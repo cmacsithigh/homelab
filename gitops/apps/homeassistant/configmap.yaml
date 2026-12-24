@@ -374,7 +374,6 @@ data:
             - "192.168.0.0/19"
             - "172.21.0.0/20"
           allow_bypass_login: true
-        - type: homeassistant
 
     auth_oidc:
       client_id: homeassistant
