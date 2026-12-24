@@ -51,6 +51,7 @@ dashboard, not in this repository. Hostnames referenced here:
 | `pocketid.ciansheehy.co` | Pocket ID      |
 | `auth.ciansheehy.co`     | Tinyauth, through Traefik |
 | `maintainerr.ciansheehy.co` | Maintainerr, through Traefik |
+| `music.ciansheehy.co`    | Music Assistant, through Traefik |
 | `nzbget.ciansheehy.co`   | NZBGet, through Traefik |
 | `prowlarr.ciansheehy.co` | Prowlarr, through Traefik |
 | `radarr.ciansheehy.co` | Radarr, through Traefik |

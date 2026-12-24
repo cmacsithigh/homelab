@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: sound-system
 resources:
 - backup.yaml
+- ingress.yaml
 - mpd.yaml
 - musicassistant.yaml
 - namespace.yaml
