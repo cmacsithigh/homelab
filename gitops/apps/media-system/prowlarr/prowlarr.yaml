@@ -26,6 +26,8 @@ spec:
           value: "Etc/UTC"
         - name: DOTNET_SYSTEM_NET_DISABLEIPV6
           value: "1"
+        - name: PROWLARR__AUTH__METHOD
+          value: External
         ports:
         - containerPort: 9696
           name: http

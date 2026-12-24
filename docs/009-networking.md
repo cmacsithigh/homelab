@@ -50,7 +50,9 @@ dashboard, not in this repository. Hostnames referenced here:
 | `ntfy.ciansheehy.co`     | ntfy           |
 | `pocketid.ciansheehy.co` | Pocket ID      |
 | `auth.ciansheehy.co`     | Tinyauth, through Traefik |
+| `maintainerr.ciansheehy.co` | Maintainerr, through Traefik |
 | `nzbget.ciansheehy.co`   | NZBGet, through Traefik |
+| `prowlarr.ciansheehy.co` | Prowlarr, through Traefik |
 
 ## Tailnet access
 
