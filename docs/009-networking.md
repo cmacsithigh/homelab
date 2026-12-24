@@ -53,6 +53,8 @@ dashboard, not in this repository. Hostnames referenced here:
 | `maintainerr.ciansheehy.co` | Maintainerr, through Traefik |
 | `nzbget.ciansheehy.co`   | NZBGet, through Traefik |
 | `prowlarr.ciansheehy.co` | Prowlarr, through Traefik |
+| `radarr.ciansheehy.co` | Radarr, through Traefik |
+| `sonarr.ciansheehy.co` | Sonarr, through Traefik |
 
 ## Tailnet access
 

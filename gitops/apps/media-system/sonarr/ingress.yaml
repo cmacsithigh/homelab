@@ -1,0 +1,21 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sonarr
+  annotations:
+    gatus.home-operations.com/enabled: "false"
+    traefik.ingress.kubernetes.io/router.middlewares: tinyauth-protect@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: sonarr.ciansheehy.co
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: sonarr
+            port:
+              name: http

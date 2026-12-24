@@ -25,6 +25,8 @@ spec:
           value: "1000"
         - name: TZ
           value: "UTC"
+        - name: RADARR__AUTH__METHOD
+          value: External
         ports:
         - containerPort: 7878
           name: http
