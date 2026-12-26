@@ -18,7 +18,7 @@ spec:
         kubernetes.io/hostname: rpi5-worker
       containers:
       - name: gluetun
-        image: qmcgaw/gluetun:v3.41.3 # {"$imagepolicy": "flux-system:gluetun"}
+        image: qmcgaw/gluetun:v3.41.4 # {"$imagepolicy": "flux-system:gluetun"}
         securityContext:
           capabilities:
             add:
@@ -50,7 +50,6 @@ spec:
             memory: 128Mi
           limits:
             memory: 256Mi
-
       - name: dispatcharr-web
         image: ghcr.io/dispatcharr/dispatcharr:0.33.0
         envFrom:
