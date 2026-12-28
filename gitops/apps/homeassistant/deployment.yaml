@@ -72,7 +72,7 @@ spec:
       - env:
         - name: TZ
           value: Europe/Dublin
-        image: ghcr.io/home-assistant/home-assistant:2026.12.3 # {"$imagepolicy": "flux-system:homeassistant"}
+        image: ghcr.io/home-assistant/home-assistant:2026.12.4 # {"$imagepolicy": "flux-system:homeassistant"}
         imagePullPolicy: IfNotPresent
         name: homeassistant
         ports:
