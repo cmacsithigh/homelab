@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: radarr
-        image: ghcr.io/hotio/radarr:nightly-7.2.1.11186 # {"$imagepolicy": "flux-system:media-radarr"}
+        image: ghcr.io/hotio/radarr:nightly-7.2.1.11190 # {"$imagepolicy": "flux-system:media-radarr"}
         env:
         - name: PUID
           value: "1000"
